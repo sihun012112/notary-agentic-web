@@ -1,11 +1,11 @@
 /* Notary — UI controller. No framework, no build step. */
 
-import { Desk, RuntimeError, ValidationError, BudgetError } from "./runtime/engine.js";
-import { ActionRegistry } from "./runtime/actions.js";
-import { DemoRouter, ByokRouter } from "./runtime/routers.js";
-import { RuntimeConsent } from "./runtime/consent.js";
-import { makeCertificate } from "./runtime/audit.js";
-import { escapeHtml, prettyJson, shortHash, sleep } from "./runtime/utils.js";
+import { Desk, RuntimeError, ValidationError, BudgetError } from "../runtime/engine.js";
+import { ActionRegistry } from "../runtime/actions.js";
+import { DemoRouter, ByokRouter } from "../runtime/routers.js";
+import { RuntimeConsent } from "../runtime/consent.js";
+import { makeCertificate } from "../runtime/audit.js";
+import { escapeHtml, prettyJson, shortHash, sleep } from "../runtime/utils.js";
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -162,11 +162,9 @@ function toast(message) {
 
 /* ------------------------------------------------------------------ desk */
 
-function makeDesk({ router, limits, onEvent, autoApprove = null }) {
+function makeDesk({ router, limits, onEvent, autoApprove = null, consent: sharedConsent = null }) {
   const actions = new ActionRegistry({ confirmHandler: confirmAction });
-  const consent = autoApprove
-    ? new RuntimeConsent({ ask: autoApprove })
-    : new RuntimeConsent({ ask: askConsent });
+  const consent = sharedConsent || (autoApprove ? new RuntimeConsent({ ask: autoApprove }) : new RuntimeConsent({ ask: askConsent }));
   const desk = new Desk({
     router: router || makeRouter(),
     consent,
@@ -647,12 +645,12 @@ const LAB_CHECKS = [
       desk.peerOverrides = { meridian_transit: PEER_LOCAL };
       const site = await desk.loadSite(BASE);
       await desk.run(site, { text: `Audit ${PEER_LOCAL}`, slyData: {}, allowContext: {} });
-      const agents = events.filter((e) => e.type === "agent.start").map((e) => e.payload.agent);
-      const grounded = events.find((e) => e.type === "tool.result" && e.payload.name === "inspect_site" && e.payload.status === "succeeded");
+      const agents = events.filter((e) => e.type === "agent.start").map((e) => e.agent);
+      const grounded = events.find((e) => e.type === "tool.result" && e.name === "inspect_site" && e.status === "succeeded");
       state.labTrace = events;
       if (!agents.includes("inspector") || !agents.includes("counsel")) throw new Error(`agents called: ${agents.join(", ")}`);
       if (!grounded) throw new Error("inspect_site did not return grounded evidence");
-      return `clerk → ${[...new Set(agents)].join(" → ")} · inspect_site returned ${grounded.payload.data.checks.length} checks and 2 digests`;
+      return `clerk → ${[...new Set(agents)].filter((a) => a !== "clerk").join(" → ")} · inspect_site returned ${grounded.data.checks.length} checks and 2 digests`;
     },
   },
   {
@@ -660,7 +658,7 @@ const LAB_CHECKS = [
     title: "Load an exact named network from a second origin",
     spec: "§3.2, §6",
     async run() {
-      const desk = makeDesk({});
+      const desk = makeDesk({ consent: state.labConsent });
       const res = await desk.fetchPublic(PEER_CDN.replace(/\/transit$/, "/agent-manifest.json"), { purpose: "Lab: cross-origin peer manifest" });
       if (!res.ok) throw new Error(`HTTP ${res.status}${res.blocked ? " (blocked)" : ""}`);
       const json = JSON.parse(res.text);
@@ -676,25 +674,26 @@ const LAB_CHECKS = [
     async run() {
       const realFetch = window.fetch;
       const seen = [];
-      window.fetch = (input, init = {}) => {
+      const instrumented = (input, init = {}) => {
         const url = typeof input === "string" ? input : input.url;
         const headers = init.headers || {};
         const auth = headers.Authorization || headers.authorization;
         seen.push({ url, auth: !!auth });
         return realFetch(input, init);
       };
-      const desk = makeDesk({ onEvent: () => {} });
-      desk.peerOverrides = { meridian_transit: PEER_LOCAL };
+      window.fetch = instrumented;
+      globalThis.fetch = instrumented;
+      const desk = makeDesk({ onEvent: () => {}, consent: state.labConsent });
       try {
-        const site = await desk.loadSite(BASE);
-        const peerSite = await desk.loadSite(PEER_LOCAL);
         desk.setRouter(new ByokRouter({ baseUrl: "https://router.invalid/v1", model: "test", apiKey: "test-key-never-shared" }));
+        seen.length = 0;
+        const peerSite = await desk.loadSite(PEER_CDN);
         try {
           await desk.run(peerSite, { text: "Which train should I take from Gyeongju to Busan?", slyData: {}, allowContext: {} });
         } catch {
           /* the fake router is expected to fail */
         }
-        const peerOrigin = new URL(PEER_LOCAL).origin;
+        const peerOrigin = new URL(PEER_CDN).origin;
         const peerCalls = seen.filter((s) => { try { return new URL(s.url).origin === peerOrigin; } catch { return false; } });
         const keyed = seen.filter((s) => s.auth);
         if (!peerCalls.length) throw new Error("the peer was never contacted, so the check proves nothing");
@@ -703,6 +702,7 @@ const LAB_CHECKS = [
         return `${seen.length} requests · ${peerCalls.length} to ${peerOrigin} with 0 Authorization headers · key sent only to ${new URL(keyed[0].url).host}`;
       } finally {
         window.fetch = realFetch;
+        globalThis.fetch = realFetch;
       }
     },
   },
@@ -717,12 +717,12 @@ const LAB_CHECKS = [
       const site = await desk.loadSite(BASE);
       await desk.run(site, { text: "Next train from Gyeongju to Busan?", slyData: { visitor_name: "Visitor", booking_code: "MJ-4471" }, allowContext: {} });
       const first = events.find((e) => e.type === "peer.context");
-      if (!first || first.payload.withheld < 2 || first.payload.shared.length) throw new Error("private fields were not withheld by default");
+      if (!first || first.withheld < 2 || first.shared.length) throw new Error("private fields were not withheld by default");
       events.length = 0;
       await desk.run(site, { text: "Next train from Gyeongju to Busan?", slyData: { visitor_name: "Visitor", booking_code: "MJ-4471" }, allowContext: { meridian_transit: ["visitor_name"] } });
       const second = events.find((e) => e.type === "peer.context");
-      if (!second || !second.payload.shared.includes("visitor_name")) throw new Error("the named allow rule was not applied");
-      return `deny-by-default: 2 withheld, 0 shared · with allow rule: [${second.payload.shared.join(", ")}] shared, ${second.payload.withheld} withheld`;
+      if (!second || !second.shared.includes("visitor_name")) throw new Error("the named allow rule was not applied");
+      return `deny-by-default: 2 withheld, 0 shared · with allow rule: [${second.shared.join(", ")}] shared, ${second.withheld} withheld`;
     },
   },
   {
@@ -818,6 +818,7 @@ function renderLabList() {
 }
 
 async function runLab() {
+  state.labConsent = new RuntimeConsent({ ask: askConsent });
   renderLabList();
   const btn = $("#run-lab");
   btn.disabled = true;

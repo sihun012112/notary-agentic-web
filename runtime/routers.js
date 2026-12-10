@@ -202,8 +202,11 @@ export class DemoRouter {
         const id = caseIdIn(user);
         const wantsList = /\blist\b|show|read|registry/i.test(user) && !id;
         if (wantsList) reply = pick("list_registry", {});
-        else if (id) reply = pick("issue_certificate", { case_id: id, label: (user.match(/for\s+([A-Za-z0-9 ._-]{2,40})$/i) || [])[1] || "" });
-        else reply = pick("list_registry", {});
+        else if (id) {
+          const m = user.match(/for\s+([A-Za-z][A-Za-z0-9 ._-]{2,40})$/i);
+          const label = m && !/^CASE-/i.test(m[1]) ? m[1].trim() : "";
+          reply = pick("issue_certificate", { case_id: id, label });
+        } else reply = pick("list_registry", {});
       } else {
         reply = { content: JSON.stringify(last.result && last.result.status === "succeeded" ? last.result.data : { ok: false, reason: last.result && last.result.reason }) };
       }

@@ -1,17 +1,17 @@
 {
   "schema": "notary.registry/1",
-  "generated_at": "2026-12-10T03:14:14.090Z",
+  "generated_at": "2026-12-10T03:17:48.828Z",
   "note": "Seed certificates produced by this deployment's own validator at build time. They describe the public files at that moment; re-audit and compare digests from the Registry view.",
   "entries": [
     {
       "schema": "notary.trust-card/1",
-      "certificate_id": "NT-20261210-8BB9F7",
+      "certificate_id": "NT-20261210-60C56F",
       "issuer": {
         "name": "Notary",
         "site": "https://sihun012112.github.io/notary-agentic-web/",
         "version": "1.0.0"
       },
-      "issued_at": "2026-12-10T03:14:14.089Z",
+      "issued_at": "2026-12-10T03:17:48.827Z",
       "subject": {
         "label": "Notary — this desk",
         "host": "sihun012112.github.io",
@@ -247,13 +247,13 @@
     },
     {
       "schema": "notary.trust-card/1",
-      "certificate_id": "NT-20261210-341622",
+      "certificate_id": "NT-20261210-A09F1F",
       "issuer": {
         "name": "Notary",
         "site": "https://sihun012112.github.io/notary-agentic-web/",
         "version": "1.0.0"
       },
-      "issued_at": "2026-12-10T03:14:14.089Z",
+      "issued_at": "2026-12-10T03:17:48.828Z",
       "subject": {
         "label": "Meridian Line — transit",
         "host": "cdn.jsdelivr.net",

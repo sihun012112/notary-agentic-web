@@ -240,10 +240,7 @@ export function buildReport(input) {
     }
     for (const name of declaredActions.keys()) {
       const decl = declaredActions.get(name);
-      if (decl.undeclared) {
-        missing.push(name + " (undeclared)");
-        continue;
-      }
+      if (decl.undeclared) continue;
       if (decl.input_schema && !isPlainObject(decl.input_schema)) missing.push(name + " (bad schema)");
     }
     if (missing.length) add("network.schemas", "fail", `No JSON Schema input for: ${missing.slice(0, 5).join(", ")}${missing.length > 5 ? "…" : ""}.`);
@@ -308,8 +305,8 @@ export function buildReport(input) {
     add("policy.private", "skip", "No manifest to read private-context rules from.");
   } else {
     const pc = manifest.private_context;
-    if (!isPlainObject(pc)) add("policy.private", "fail", "No private_context rules. Private fields would be handled by the caller's default, which is deny.");
-    else if (pc.default !== "deny") add("policy.private", "warn", `private_context.default is "${pc.default}" rather than "deny".`);
+    if (!isPlainObject(pc)) add("policy.private", "warn", "No private_context block. A conforming caller still applies deny-by-default, but the site does not state what may cross a boundary.");
+    else if (pc.default !== "deny") add("policy.private", "fail", `private_context.default is "${pc.default}" rather than "deny".`);
     else add("policy.private", "pass", `Private context defaults to deny${isPlainObject(pc.allow) && Object.keys(pc.allow).length ? `, with ${Object.keys(pc.allow).length} named allow rule(s)` : " with no allow rules"}.`);
   }
 
@@ -335,17 +332,22 @@ export function buildReport(input) {
   if (!networkOk) {
     add("actions.declared", "skip", "No network definition to inspect.");
   } else {
+    const used = new Set();
+    for (const a of agents) for (const r of a.tools || []) if (typeof r === "string") used.add(r);
     const problems = [];
+    const soft = [];
     for (const [name, decl] of declaredActions.entries()) {
+      const isUsed = used.has(name);
       if (decl.undeclared) {
-        const used = agents.some((a) => (a.tools || []).includes(name));
-        if (used) problems.push(`${name} used but not declared`);
+        if (isUsed) soft.push(`${name} is listed but its effect and destination are not published`);
         continue;
       }
+      if (!isUsed) continue;
       if (!decl.effect) problems.push(`${name} has no effect`);
       if (!decl.destination) problems.push(`${name} has no destination`);
     }
     if (problems.length) add("actions.declared", "fail", problems.slice(0, 3).join("; ") + (problems.length > 3 ? "…" : ""));
+    else if (soft.length) add("actions.declared", "warn", soft.slice(0, 2).join("; ") + "; the actions module may register them at runtime, which a static audit cannot read.");
     else if (declaredActions.size === 0) add("actions.declared", "pass", "No site actions declared; the network only reads and delegates.");
     else add("actions.declared", "pass", `${declaredActions.size} action${declaredActions.size > 1 ? "s" : ""} declared with purpose, effect and destination.`);
   }
@@ -362,7 +364,7 @@ export function buildReport(input) {
       if ((decl.effect === "write" || decl.effect === "irreversible") && decl.confirmation !== "required") bad.push(`${name}: write without required confirmation`);
     }
     if (bad.length) add("actions.effects", "fail", bad.slice(0, 3).join("; "));
-    else if (declaredActions.size > 0 && classified === 0) add("actions.effects", "fail", "Actions are listed without any effect classification.");
+    else if (declaredActions.size > 0 && classified === 0) add("actions.effects", "warn", "Actions are listed without effect classifications in the manifest; a static auditor cannot see which ones write.");
     else if (declaredActions.size === 0) add("actions.effects", "pass", "No writes to confirm.");
     else add("actions.effects", "pass", "Every write is classified and requires the visitor's confirmation.");
   }

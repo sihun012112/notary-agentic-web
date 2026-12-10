@@ -105,7 +105,7 @@ A run, in order:
 | §3.4 Browser origin rules | cross-origin GETs use `credentials: omit`, no auth headers |
 | §4 Pluggable inference | `DemoRouter` (no key) and `ByokRouter` (streaming, function calling); key attached only to the chosen router |
 | §5 Untrusted peer instructions, explicit destinations, consent, fail closed | `policy.injection` check, consent dialog, `RuntimeError` codes |
-| §6 MVP interoperability checks | **Conformance lab** — 11 checks run live |
+| §6 MVP interoperability checks | **Conformance lab** — 10 checks run live |
 | §7 Extensions | Content-addressed certificates, Registry with re-verification, peer binding overrides |
 
 ## Security & privacy
