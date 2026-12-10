@@ -18,15 +18,28 @@ export function safeJson(text) {
   }
 }
 
+/* The page's own base lets the desk's bundled samples ("./samples/rogue/pocket")
+   resolve to this deployment instead of a bogus "https://." host. */
+function documentBase() {
+  try {
+    if (typeof document !== "undefined" && document.baseURI) return document.baseURI;
+  } catch { /* ignore */ }
+  try {
+    if (typeof location !== "undefined" && location.href) return location.href;
+  } catch { /* ignore */ }
+  return undefined;
+}
+
 export function normalizeBase(input) {
   const raw = String(input || "").trim();
   if (!raw) throw new Error("Enter a URL.");
+  const docBase = documentBase();
   let url;
   try {
-    url = new URL(raw);
+    url = new URL(raw, docBase);
   } catch {
     try {
-      url = new URL("https://" + raw);
+      url = new URL("https://" + raw, docBase);
     } catch {
       throw new Error("That is not a URL.");
     }
