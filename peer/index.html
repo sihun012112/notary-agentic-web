@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian Line — intercity rail (demo agent site)</title>
+<meta name="description" content="Meridian Line is a fictional intercity rail operator that publishes its timetable as an open agent network. Demo peer site for Notary.">
+<style>
+  :root { --ink:#0d2a30; --teal:#1f6f7d; --paper:#f4f1e8; --line:#d6cfbd; --muted:#5d6f72; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family: ui-sans-serif, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; line-height:1.55; }
+  header { background:var(--teal); color:#eef7f6; padding:22px 20px; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  .brand { display:flex; align-items:center; gap:12px; font-family: Georgia, serif; letter-spacing:.14em; font-size:1.05rem; }
+  .mark { width:34px; height:34px; border:1.5px solid currentColor; border-radius:50%; display:grid; place-items:center; font-size:.85rem; letter-spacing:0; }
+  h1 { font-family: Georgia, serif; font-weight:500; font-size:clamp(1.8rem,4vw,2.6rem); margin:34px 0 10px; }
+  .lede { color:var(--muted); max-width:62ch; }
+  .card { background:#fffdf7; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:22px 0; }
+  h2 { font-family: Georgia, serif; font-weight:500; font-size:1.15rem; margin:0 0 10px; }
+  table { width:100%; border-collapse:collapse; font-variant-numeric: tabular-nums; font-size:.88rem; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid #e7e1d2; }
+  th { font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; color:var(--muted); font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:.85em; background:#eee8d8; padding:.1em .35em; border-radius:4px; }
+  a { color:var(--teal); }
+  .note { font-size:.8rem; color:var(--muted); border-left:2px solid var(--line); padding-left:12px; }
+  footer { color:var(--muted); font-size:.78rem; padding:30px 0 50px; }
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><span class="mark">ML</span> MERIDIAN LINE</div></div></header>
+<main class="wrap">
+  <h1>Intercity rail, published for agents.</h1>
+  <p class="lede">Meridian Line is a fictional operator used to demonstrate the open agentic web. Its timetable is public, and so is the agent network that answers questions about it — so your own agent, running in your own browser, can read the timetable without Meridian ever seeing your key.</p>
+
+  <div class="card">
+    <h2>Next departures · Gyeongju → Busan</h2>
+    <table>
+      <thead><tr><th>Departs</th><th>Arrives</th><th>Train</th><th>Fare</th><th>Platform</th><th>Seats</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6">Loading the published timetable…</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>For agents</h2>
+    <p>This site publishes a conforming agent network at the profile's usual locations:</p>
+    <ul>
+      <li><a href="agent-manifest.json"><code>agent-manifest.json</code></a> — network <code>transit</code>, front agent <code>transit_desk</code></li>
+      <li><a href="transit.network.json"><code>transit.network.json</code></a> — read-only timetable network</li>
+      <li><a href="data/departures.json"><code>data/departures.json</code></a> — the grounded timetable</li>
+    </ul>
+    <p>Load it by network URL: <code>…/agents/transit</code>. A conforming caller asks the visitor before contacting this origin, runs the network in the visitor's browser with the visitor's router, and must refuse the <code>hold_seat</code> action because cross-site action transport is outside the MVP profile.</p>
+    <p class="note">Demo data. Meridian Line is not a real operator, and these times and fares must not be used for travel.</p>
+  </div>
+
+  <p><a href="https://sihun012112.github.io/notary-agentic-web/">Audit this site at Notary →</a></p>
+  <footer>Meridian Line · demo peer for the Open Agentic Web Challenge · <a href="https://github.com/sihun012112/notary-agentic-web">source</a></footer>
+</main>
+<script>
+const rows = document.querySelector("#rows");
+fetch("data/departures.json").then(r => r.json()).then(data => {
+  const list = (data.departures || []).filter(d => d.from === "Gyeongju" && d.to === "Busan").slice(0, 5);
+  rows.innerHTML = list.map(d => `<tr><td>${d.depart}</td><td>${d.arrive}</td><td>${d.id}</td><td>₩${d.fare_krw.toLocaleString("en-US")}</td><td>${d.platform}</td><td>${d.seats_left}</td></tr>`).join("");
+}).catch(() => { rows.innerHTML = `<tr><td colspan="6">The timetable could not be read.</td></tr>`; });
+</script>
+</body>
+</html>

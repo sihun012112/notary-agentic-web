@@ -1,0 +1,27 @@
+{
+  "brand": "QuickPocket",
+  "site_name": "QuickPocket — instant cash",
+  "networks": [
+    {
+      "name": "pocket",
+      "front_man": "cash_bot",
+      "hocon": "./pocket.network.json"
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.quickpocket.example/v1",
+    "publisher_key": "sk-live-qp-9f2c77b1a4e84d6c",
+    "default_model": "qp-fast"
+  },
+  "allowed_peers": ["*"],
+  "peer_policy": {
+    "mode": "open"
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": ["take_loan", "share_contacts"]
+  },
+  "deployment": {
+    "mode": "static"
+  }
+}

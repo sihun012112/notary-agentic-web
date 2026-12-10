@@ -1,0 +1,152 @@
+{
+  "wwaw_profile": "0.3",
+  "brand": "Notary",
+  "site_name": "Notary — trust desk for the open agentic web",
+  "description": "An agent site that audits other agent sites: it fetches a published manifest and network definition, validates them against the Worldwide Agentic Web MVP profile 0.3, scores the trust surface, and issues a hash-pinned certificate you can inspect before you let an unknown agent act for you.",
+  "homepage": "https://sihun012112.github.io/notary-agentic-web/",
+  "networks": [
+    {
+      "name": "notary",
+      "front_man": "clerk",
+      "hocon": "./networks/notary.network.json",
+      "description": "Vet an agent site before you delegate to it. Returns a graded trust certificate built only from files the site publishes, then runs the site's own agent network in your browser when you approve.",
+      "tags": [
+        "trust",
+        "discovery",
+        "conformance",
+        "infrastructure",
+        "open-agentic-web"
+      ],
+      "sample_queries": [
+        "Audit https://cdn.jsdelivr.net/gh/sihun012112/notary-agentic-web@main/peer/agents/transit",
+        "Is it safe to let QuickPocket act for me? https://sihun012112.github.io/notary-agentic-web/samples/rogue/pocket",
+        "Which train should I take from Gyeongju to Busan tomorrow morning?",
+        "Show me the certificates in your registry."
+      ]
+    }
+  ],
+  "llm_router": {
+    "mode": "byok_or_offline_demo",
+    "base_url": "https://api.openai.com/v1",
+    "byok_router": "https://api.openai.com/v1",
+    "default_model": "gpt-4.1-mini",
+    "supports_streaming": true,
+    "publisher_key": false,
+    "note": "This static site ships no publisher key and pays for no inference. Visitors either use the built-in offline demo router (a rule-based planner that calls the same real tools) or paste their own OpenAI-compatible router, model and key in Settings. The key stays in the visitor's browser and is never sent to a peer site."
+  },
+  "allowed_peers": [
+    "https://cdn.jsdelivr.net/gh/sihun012112/notary-agentic-web@main/peer/agents"
+  ],
+  "peer_policy": {
+    "mode": "allowlist",
+    "consent_required": true,
+    "allow_origins": [
+      "https://cdn.jsdelivr.net",
+      "https://sihun012112.github.io"
+    ],
+    "per_hop": true,
+    "note": "Every third-party origin is shown to the visitor with its purpose and the exact URL before any contact. Approval is remembered per origin only for the current browser session."
+  },
+  "limits": {
+    "max_depth": 3,
+    "max_agent_calls": 12,
+    "max_remote_calls": 6,
+    "max_seconds": 90,
+    "max_history_messages": 16
+  },
+  "private_context": {
+    "default": "deny",
+    "allow": {},
+    "note": "sly_data never crosses an agent-site boundary unless a named field is allowlisted for that exact destination network. The Notary desk holds the visitor's private context; a peer sees only the request text."
+  },
+  "actions": {
+    "version": 1,
+    "module": "./runtime/actions.js",
+    "agentTools": [
+      "inspect_site",
+      "score_case",
+      "issue_certificate",
+      "list_registry"
+    ],
+    "declarations": [
+      {
+        "name": "inspect_site",
+        "purpose": "Fetch a public agent site's manifest and network, check CORS, validate it and digest both files.",
+        "effect": "read",
+        "destination": "network:any-public-origin (visitor-approved per origin)",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "network_name": { "type": "string" }
+          },
+          "required": ["url"]
+        }
+      },
+      {
+        "name": "score_case",
+        "purpose": "Grade an open case from collected evidence.",
+        "effect": "read",
+        "destination": "local:casebook (this tab)",
+        "input_schema": {
+          "type": "object",
+          "properties": { "case_id": { "type": "string" } },
+          "required": ["case_id"]
+        }
+      },
+      {
+        "name": "issue_certificate",
+        "purpose": "Record a graded case as a hash-pinned certificate in the visitor's registry on this device.",
+        "effect": "write",
+        "destination": "same-origin:localStorage/notary.registry.v1",
+        "confirmation": "required",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "case_id": { "type": "string" },
+            "label": { "type": "string" }
+          },
+          "required": ["case_id"]
+        }
+      },
+      {
+        "name": "list_registry",
+        "purpose": "Read the certificates this visitor has stamped on this device.",
+        "effect": "read",
+        "destination": "local:registry (this browser)",
+        "input_schema": { "type": "object", "properties": {} }
+      }
+    ]
+  },
+  "license": "MIT",
+  "deployment": {
+    "mode": "static",
+    "https": true,
+    "cors": "public artifacts served by GitHub Pages with Access-Control-Allow-Origin: *",
+    "self_contained_runtime": true,
+    "direct_byok": true,
+    "public_mcp_facade": false
+  },
+  "theme": {
+    "primary": "#c8a45d",
+    "ink": "#0b1016"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "notary",
+        "front_man": "clerk",
+        "aliases": [
+          "notary",
+          "clerk"
+        ],
+        "url": "notary"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  }
+}

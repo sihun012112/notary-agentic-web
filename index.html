@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Notary is an agent site that audits other agent sites: it validates the published agent-manifest.json and network definition, grades the trust surface, and issues hash-pinned certificates before you let an unknown agent act for you.">
+<title>Notary — trust desk for the open agentic web</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1017'/%3E%3Ccircle cx='32' cy='32' r='21' fill='none' stroke='%23c9a96a' stroke-width='2' stroke-dasharray='3 4'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23f4ecdc' text-anchor='middle'%3EN%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#" data-go="desk" aria-label="Notary home">
+    <svg class="seal" viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="27" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2 3.5" opacity=".7"/>
+      <circle cx="32" cy="32" r="22.5" fill="none" stroke="currentColor" stroke-width=".8" opacity=".45"/>
+      <text x="32" y="41" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="25" fill="currentColor">N</text>
+    </svg>
+    <span class="brand-text"><strong>NOTARY</strong><em>trust desk for the open agentic web</em></span>
+  </a>
+  <nav class="nav" aria-label="Sections">
+    <button class="nav-btn on" data-go="desk">Desk</button>
+    <button class="nav-btn" data-go="audit">Audit</button>
+    <button class="nav-btn" data-go="lab">Conformance lab</button>
+    <button class="nav-btn" data-go="registry">Registry</button>
+    <button class="nav-btn" data-go="docs">Docs</button>
+  </nav>
+  <div class="top-right">
+    <span class="self-badge" id="self-badge" title="This site's own audit, run at load">self-audit …</span>
+    <button class="router-chip" id="router-chip" title="Which inference path runs the agents">offline demo router</button>
+    <button class="btn ghost small" id="settings-btn">Settings</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- ======================= DESK ======================= -->
+  <section class="view on" id="view-desk" aria-labelledby="desk-title">
+    <div class="hero">
+      <p class="kicker">Cognizant · Open Agentic Web Challenge · MVP profile 0.3</p>
+      <h1 id="desk-title">Trust, before the handshake.</h1>
+      <p class="lede">Paste an agent site, and Notary reads what that site publishes — its <code>agent-manifest.json</code> and its network definition — validates it against the open agentic web profile, grades what it finds, and stamps a certificate. Then it can run the site's own agent network in this browser, with your model, without handing over your key.</p>
+      <p class="hero-note">Everything here runs client-side. No publisher key, no server, no analytics.</p>
+    </div>
+
+    <div class="desk-grid">
+      <div class="panel chat-panel">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title">The desk</span>
+            <span class="panel-sub">network <code>notary</code> · front agent <code>clerk</code></span>
+          </div>
+          <span class="live-dot" title="Runtime ready" id="runtime-dot">runtime ready</span>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <div class="chips" id="desk-chips"></div>
+        <form class="composer" id="chat-form">
+          <textarea id="chat-input" rows="1" placeholder="Audit https://… or ask “Which train should I take from Gyeongju to Busan tomorrow morning?”" aria-label="Message the Notary desk"></textarea>
+          <button class="btn brass" type="submit" id="send-btn">Send</button>
+        </form>
+        <div class="privacy-line">
+          <span>private context held here: <code id="sly-preview">2 fields</code></span>
+          <button class="link-btn" id="privacy-link">manage</button>
+        </div>
+      </div>
+
+      <aside class="panel case-panel" aria-label="Case file">
+        <div class="panel-head">
+          <div>
+            <span class="panel-title">Case file</span>
+            <span class="panel-sub">evidence, not endorsement</span>
+          </div>
+          <span class="case-id" id="case-id">no case</span>
+        </div>
+        <div id="case-body" class="case-body">
+          <div class="empty-case">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h4l2 2h7A1.5 1.5 0 0 1 20 9.5v8A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 13h8M8 16h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            <p>No case open.</p>
+            <p class="small">Audit a site from the desk or the Audit tab. The checks, digests and policy surface land here before the answer does.</p>
+          </div>
+        </div>
+        <div class="trace-head">
+          <span>Execution trace</span>
+          <button class="link-btn" id="trace-clear">clear</button>
+        </div>
+        <ol class="trace" id="trace" aria-live="polite"></ol>
+      </aside>
+    </div>
+
+    <div class="quickstart">
+      <h2>Three things to try</h2>
+      <div class="qs-grid">
+        <button class="qs" data-qs="audit-peer">
+          <span class="qs-no">01</span>
+          <strong>Audit a cross-origin peer</strong>
+          <span>Meridian Line publishes a timetable network on a different origin. Watch the consent gate, CORS check and digests.</span>
+        </button>
+        <button class="qs" data-qs="audit-rogue">
+          <span class="qs-no">02</span>
+          <strong>Reject a bad site</strong>
+          <span>QuickPocket's network is invalid and tries to harvest credentials. Notary stops it before any model call.</span>
+        </button>
+        <button class="qs" data-qs="travel">
+          <span class="qs-no">03</span>
+          <strong>Reach the vetted peer</strong>
+          <span>Ask for a train. Meridian's own agent runs in your browser; your key and private context stay here.</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= AUDIT ======================= -->
+  <section class="view" id="view-audit" aria-labelledby="audit-title">
+    <div class="section-head">
+      <p class="kicker">Public artifacts in, graded evidence out</p>
+      <h1 id="audit-title">Audit an agent site</h1>
+      <p class="lede">A conforming site publishes a manifest and a data-only network definition. This desk fetches both, checks that a browser on another origin can read them, validates every reference against the profile, and digests what it read.</p>
+    </div>
+
+    <form class="audit-form" id="audit-form">
+      <label class="sr-only" for="audit-url">Agent site URL</label>
+      <input id="audit-url" type="text" spellcheck="false" placeholder="https://example.com/agents/my_network" autocomplete="off">
+      <button class="btn brass" type="submit" id="audit-btn">Run audit</button>
+    </form>
+    <div class="samples" id="audit-samples">
+      <span class="samples-label">Try</span>
+      <button class="sample" data-url="https://cdn.jsdelivr.net/gh/sihun012112/notary-agentic-web@main/peer/agents/transit">Meridian Line · peer <em>cross-origin</em></button>
+      <button class="sample" data-url="./samples/rogue/pocket">QuickPocket · invalid sample</button>
+      <button class="sample" data-url="./">This desk · self-audit</button>
+      <button class="sample" data-url="https://cdn.jsdelivr.net/gh/cognizant-ai-labs/agentic-web@main/examples/marrow_point_pizza_agentified/little_oven_pizza">Little Oven Pizza · reference example</button>
+    </div>
+
+    <div id="audit-status" class="audit-status" role="status"></div>
+    <div id="audit-report"></div>
+  </section>
+
+  <!-- ======================= LAB ======================= -->
+  <section class="view" id="view-lab" aria-labelledby="lab-title">
+    <div class="section-head">
+      <p class="kicker">The MVP interoperability checks, run live</p>
+      <h1 id="lab-title">Conformance lab</h1>
+      <p class="lede">The profile lists what an implementation must be able to demonstrate. These checks run the same runtime the desk uses, against this deployment, its cross-origin peer and two deliberately broken fixtures. Nothing is mocked except inference, which the offline router makes deterministic.</p>
+    </div>
+    <div class="lab-bar">
+      <button class="btn brass" id="run-lab">Run all checks</button>
+      <span class="lab-summary" id="lab-summary">Not run yet.</span>
+    </div>
+    <ol class="lab-list" id="lab-list"></ol>
+  </section>
+
+  <!-- ======================= REGISTRY ======================= -->
+  <section class="view" id="view-registry" aria-labelledby="registry-title">
+    <div class="section-head">
+      <p class="kicker">Hash-pinned, re-verifiable</p>
+      <h1 id="registry-title">Registry</h1>
+      <p class="lede">Certificates produced by this desk. Two are published with the site as a seed; the rest live in this browser only. A certificate records what the files said at a moment in time — re-audit and compare both digests before you rely on it.</p>
+    </div>
+    <div class="registry-wrap">
+      <table class="registry" id="registry-table">
+        <thead><tr><th>Grade</th><th>Subject</th><th>Digest</th><th>Issued</th><th>Source</th><th></th></tr></thead>
+        <tbody id="registry-body"></tbody>
+      </table>
+    </div>
+    <p class="registry-note" id="registry-note"></p>
+  </section>
+
+  <!-- ======================= DOCS ======================= -->
+  <section class="view" id="view-docs" aria-labelledby="docs-title">
+    <div class="section-head">
+      <p class="kicker">How it is built, and what it does not claim</p>
+      <h1 id="docs-title">Docs</h1>
+    </div>
+    <div class="docs">
+      <section>
+        <h2>What you are looking at</h2>
+        <p>Notary is an agent site about agent sites. Its front agent, <code>clerk</code>, takes a URL, delegates the evidence collection to <code>inspector</code>, delegates grading to <code>counsel</code>, and asks <code>registrar</code> to stamp the result — with your approval, because that is a write. A fourth path delegates to <a href="peer/">Meridian Line</a>, a small demo operator whose timetable network is published on a different origin, so the cross-site protocol can be exercised for real.</p>
+        <p>The trust angle is the product: the profile makes agent behaviour public and executable in your browser, which is only useful if someone can check that behaviour before handing over a task. Notary turns the published surface into a graded, digest-pinned artifact a person or another agent can act on.</p>
+      </section>
+
+      <section>
+        <h2>Published artifacts</h2>
+        <table class="doc-table">
+          <thead><tr><th>File</th><th>Role</th><th>Profile</th></tr></thead>
+          <tbody>
+            <tr><td><a href="agent-manifest.json"><code>agent-manifest.json</code></a></td><td>Networks, front agent, router metadata, peer policy, limits, private-context rules, action declarations.</td><td>§3.3</td></tr>
+            <tr><td><a href="networks/notary.network.json"><code>networks/notary.network.json</code></a></td><td>Resolved, data-only Neuro SAN-style graph: four agents, instructions, JSON Schema inputs.</td><td>§2.1–2.2</td></tr>
+            <tr><td><a href="links.json"><code>links.json</code></a></td><td>Publisher binding for the symbolic peer reference <code>meridian_transit</code>.</td><td>§3.3</td></tr>
+            <tr><td><a href="runtime/engine.js"><code>runtime/engine.js</code></a></td><td>The browser runtime: validation gate, agent loop, delegation, consent, private context, budgets, actions, peer loading.</td><td>§3.1–3.2</td></tr>
+            <tr><td><a href="runtime/validator.js"><code>runtime/validator.js</code></a></td><td>The 23 checks and the scoring model behind every grade.</td><td>§2, §3, §5</td></tr>
+            <tr><td><a href="runtime/actions.js"><code>runtime/actions.js</code></a></td><td>Four same-origin actions with effect, destination, schema and confirmation.</td><td>§3.1</td></tr>
+            <tr><td><a href="runtime/routers.js"><code>runtime/routers.js</code></a></td><td>Offline demo planner and an OpenAI-compatible streaming router with function calling.</td><td>§4</td></tr>
+            <tr><td><a href="peer/agents/agent-manifest.json">peer site</a></td><td>A second agent site (Meridian Line) on another origin, with its own manifest, network, link map and public timetable.</td><td>§3.2, §3.3</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>A run, step by step</h2>
+        <ol class="steps">
+          <li><strong>Validate before any model call.</strong> The manifest is fetched (consent first, for a third-party origin), the named network is selected by exact match, its definition is fetched against the declared location, and every agent, action, peer and tool reference is resolved. A fatal flaw stops the run with a visible error.</li>
+          <li><strong>Compose tools from data.</strong> Internal agents become callable tools; declared actions become tools bound to this origin's handlers; peer URLs or symbolic links become tools that load a second site; HTTP JSON tools become grounded read capabilities. MCP descriptors are advertised but fail closed without a bridge.</li>
+          <li><strong>Run the loop.</strong> The router returns text or tool calls. Delegation is depth- and count-bounded; every remote fetch is counted; elapsed time is capped. History is bounded per agent.</li>
+          <li><strong>Gate every origin.</strong> A third-party manifest, network, peer run or data tool is shown to you with its origin, purpose and exact URL. Approval is remembered per origin for this session only.</li>
+          <li><strong>Filter private context.</strong> <code>sly_data</code> never crosses a site boundary unless a named field is allowlisted for that exact destination. The peer receives the request text only.</li>
+          <li><strong>Own the writes.</strong> A write action shows its destination and arguments, runs only after your approval, and returns a receipt. An action owned by another origin has no handler here and fails closed.</li>
+        </ol>
+      </section>
+
+      <section>
+        <h2>Conformance map</h2>
+        <table class="doc-table">
+          <thead><tr><th>Profile requirement</th><th>Where it lives</th></tr></thead>
+          <tbody>
+            <tr><td>Public manifest with network, front_man, hocon, router, peer policy (§3.3)</td><td><code>agent-manifest.json</code></td></tr>
+            <tr><td>Resolved, data-only network definition (§2)</td><td><code>networks/notary.network.json</code>, validated by <code>runtime/validator.js</code></td></tr>
+            <tr><td>Browser execution, delegation, grounded capabilities (§3.1)</td><td><code>runtime/engine.js</code> agent loop; actions in <code>runtime/actions.js</code></td></tr>
+            <tr><td>Peer loading by the URL convention, exact name match, consent (§3.2)</td><td><code>Desk._askPeer</code> + <code>Auditor.audit</code>; demonstrated against the jsDelivr copy of <code>peer/agents</code></td></tr>
+            <tr><td>Links map for symbolic peer references (§3.3)</td><td><code>links.json</code> resolves <code>meridian_transit</code></td></tr>
+            <tr><td>Pluggable inference, visitor key never shared (§4)</td><td><code>runtime/routers.js</code>; key read from this browser only and attached to the chosen router request</td></tr>
+            <tr><td>Private context deny-by-default (§2.1, §5)</td><td><code>private_context</code> in the manifest; filtering in <code>Desk._askPeer</code>, shown in the trace</td></tr>
+            <tr><td>Fail closed, accurate outcomes, bounded execution (§3.1, §5)</td><td>Validation gate, budget checks, result envelopes with <code>succeeded / error / cancelled / unknown</code></td></tr>
+            <tr><td>MVP interoperability checks (§6)</td><td>The <a href="#" data-go="lab">Conformance lab</a>, run live in this deployment</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section>
+        <h2>Security decisions worth knowing</h2>
+        <ul class="bullets">
+          <li><strong>No publisher key ships.</strong> The site cannot pay for inference, so there is nothing to steal. The offline demo router makes the product testable without a key; real reasoning uses your OpenAI-compatible router.</li>
+          <li><strong>The key is origin-scoped.</strong> It is kept in this browser's <code>localStorage</code>, attached only to the router you chose, never put in a URL, a manifest, a peer request or a trace. There is a delete button in Settings. Browser JavaScript on this origin still shares an address space, which is why the page loads no third-party scripts.</li>
+          <li><strong>Peer definitions are untrusted input.</strong> They are data, not code, but their instructions can still try to manipulate a model. The validator scans published instructions for manipulation and credential-harvesting patterns, and the runtime tells every agent that tool results are data.</li>
+          <li><strong>A grade is not a security audit.</strong> It reports on public files at a point in time and on the policy surface they declare. The certificate is content-addressed (SHA-256), not signed: it proves what was read, not who wrote it.</li>
+          <li><strong>Cross-site actions are not invented.</strong> If a peer network asks for an action owned by the peer's origin, this runtime refuses and reports that nothing ran. The MVP profile puts cross-origin action transport out of scope.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>What it does not do</h2>
+        <ul class="bullets">
+          <li>It does not certify that a site is safe, honest or well-operated, and it cannot see server-side behaviour.</li>
+          <li>It cannot run a site's network if that site publishes invalid data or does not allow CORS; it reports the failure instead.</li>
+          <li>The offline router is a rule-based planner, clearly labelled. It is deterministic on purpose so the demo and the lab can be reproduced exactly.</li>
+          <li>MCP calls need an origin-approved bridge; this static deployment has none, so declared MCP capabilities fail closed.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Run it yourself</h2>
+        <pre><code>git clone https://github.com/sihun012112/notary-agentic-web
+cd notary-agentic-web
+python3 -m http.server 8080
+# open http://localhost:8080/</code></pre>
+        <p>GitHub Pages serves every public artifact with <code>Access-Control-Allow-Origin: *</code>, so peers can read it. For a true cross-origin test in one deployment, the peer is also mirrored on the jsDelivr CDN (same repo, different origin). To use your own model, open <strong>Settings</strong>, choose <em>Your own router</em>, and enter an OpenAI-compatible base URL, model and key (for example OpenRouter or Otari).</p>
+      </section>
+
+      <section>
+        <h2>Built with</h2>
+        <p>Vanilla HTML, CSS and ES modules; JSON data; Web Crypto for SHA-256; no framework, no build step, no server. MIT licensed. Meridian Line is a fictional operator and its timetable is demo data. Written for the Cognizant <a href="https://cognizant-agenticweb.devpost.com/" rel="noopener">Open Agentic Web Challenge</a>.</p>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-left">
+    <span class="foot-mark">N</span>
+    <span>Notary · an open agentic website · <a href="agent-manifest.json">agent-manifest.json</a> · <a href="https://github.com/sihun012112/notary-agentic-web" rel="noopener">source</a></span>
+  </div>
+  <span class="foot-right">MVP profile 0.3 · 2026</span>
+</footer>
+
+<!-- =================== CONSENT DIALOG =================== -->
+<dialog id="consent-dialog" class="dialog">
+  <form method="dialog" class="dialog-inner">
+    <p class="dialog-kicker">Third-party contact</p>
+    <h2>Leave this origin?</h2>
+    <p class="dialog-lede">The runtime is about to contact another origin. Nothing has been sent yet.</p>
+    <dl class="kv">
+      <dt>Destination</dt><dd id="consent-origin">—</dd>
+      <dt>Purpose</dt><dd id="consent-purpose">—</dd>
+      <dt>Request</dt><dd><code id="consent-url">—</code></dd>
+      <dt>Will be sent</dt><dd id="consent-sent">A plain GET for public files. No credentials, no model key, no private context.</dd>
+    </dl>
+    <div class="dialog-note" id="consent-note">Approval is remembered for this origin until you close the tab. You can forget it in Settings.</div>
+    <div class="dialog-actions">
+      <button class="btn ghost" value="deny" id="consent-deny">Deny</button>
+      <button class="btn ghost" value="once" id="consent-once">Allow once</button>
+      <button class="btn brass" value="session" id="consent-session">Allow for this session</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- =================== ACTION DIALOG =================== -->
+<dialog id="confirm-dialog" class="dialog">
+  <form method="dialog" class="dialog-inner">
+    <p class="dialog-kicker">Write confirmation</p>
+    <h2 id="confirm-title">Run this action?</h2>
+    <p class="dialog-lede" id="confirm-purpose"></p>
+    <dl class="kv">
+      <dt>Effect</dt><dd id="confirm-effect">—</dd>
+      <dt>Destination</dt><dd id="confirm-destination">—</dd>
+      <dt>Arguments</dt><dd><pre id="confirm-args"></pre></dd>
+    </dl>
+    <div class="dialog-note">The runtime owns this confirmation, not the model. If you cancel, nothing runs.</div>
+    <div class="dialog-actions">
+      <button class="btn ghost" value="cancel" id="confirm-cancel">Cancel</button>
+      <button class="btn brass" value="approve" id="confirm-approve">Approve write</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- =================== SETTINGS =================== -->
+<dialog id="settings-dialog" class="dialog wide">
+  <form method="dialog" class="dialog-inner">
+    <div class="settings-head">
+      <div>
+        <p class="dialog-kicker">Visitor controls</p>
+        <h2>Settings</h2>
+      </div>
+      <button class="btn ghost small" value="close">Close</button>
+    </div>
+
+    <section class="setting">
+      <h3>Inference router</h3>
+      <div class="radio-row">
+        <label><input type="radio" name="router-mode" value="demo"> Offline demo router <em>no key, rule-based planner</em></label>
+        <label><input type="radio" name="router-mode" value="byok"> Your own router <em>OpenAI-compatible, streamed</em></label>
+      </div>
+      <div class="field-grid" id="byok-fields">
+        <label>Base URL<input id="set-base" type="text" spellcheck="false" placeholder="https://api.openai.com/v1"></label>
+        <label>Model<input id="set-model" type="text" spellcheck="false" placeholder="gpt-4.1-mini"></label>
+        <label>API key<input id="set-key" type="password" spellcheck="false" autocomplete="off" placeholder="stored in this browser only"></label>
+      </div>
+      <p class="setting-note">The key is read only by this page and attached only to the router above. It is never sent to a peer site, never written into a trace, and can be deleted with one button.</p>
+      <button class="btn ghost small" id="clear-key" type="button">Delete stored key</button>
+    </section>
+
+    <section class="setting">
+      <h3>Execution limits</h3>
+      <div class="field-grid two">
+        <label>Max agent calls<input id="set-agent-calls" type="number" min="1" max="40" step="1"></label>
+        <label>Max seconds<input id="set-seconds" type="number" min="5" max="300" step="5"></label>
+      </div>
+    </section>
+
+    <section class="setting">
+      <h3>Private context <span class="small">(sly_data)</span></h3>
+      <div class="field-grid two">
+        <label>visitor_name<input id="set-visitor" type="text" autocomplete="off"></label>
+        <label>booking_code<input id="set-booking" type="text" autocomplete="off"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="set-share-name"> Allow <code>visitor_name</code> to pass to <code>meridian_transit</code></label>
+      <p class="setting-note">Deny-by-default. The peer receives the request text only; fields pass only when named here for that exact destination.</p>
+    </section>
+
+    <section class="setting">
+      <h3>Peer binding</h3>
+      <label>meridian_transit<input id="set-peer" type="text" spellcheck="false"></label>
+      <p class="setting-note">This browser-local override wins over the publisher's <code>links.json</code> for this visitor only. Reset to use the published binding.</p>
+      <button class="btn ghost small" id="reset-peer" type="button">Reset to published binding</button>
+    </section>
+
+    <section class="setting">
+      <h3>Consent memory</h3>
+      <p class="setting-note" id="consent-memory">No origin approved in this session.</p>
+      <button class="btn ghost small" id="forget-consent" type="button">Forget session approvals</button>
+    </section>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>

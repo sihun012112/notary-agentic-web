@@ -1,0 +1,32 @@
+{
+  "demo": true,
+  "operator": "Meridian Line",
+  "notice": "Fictional operator and timetable, published for the Open Agentic Web Challenge demo. Not a real rail service and not for travel planning.",
+  "currency": "KRW",
+  "updated": "2026-12-09T18:00:00+09:00",
+  "stations": [
+    "Gyeongju",
+    "Busan",
+    "Ulsan",
+    "Pohang"
+  ],
+  "departures": [
+    { "id": "ML-701", "from": "Gyeongju", "to": "Busan", "depart": "07:05", "arrive": "08:03", "duration_min": 58, "fare_krw": 8500, "platform": "1", "seats_left": 42, "days": "daily" },
+    { "id": "ML-713", "from": "Gyeongju", "to": "Busan", "depart": "08:12", "arrive": "09:10", "duration_min": 58, "fare_krw": 8500, "platform": "2", "seats_left": 17, "days": "daily" },
+    { "id": "ML-729", "from": "Gyeongju", "to": "Busan", "depart": "09:40", "arrive": "10:44", "duration_min": 64, "fare_krw": 9200, "platform": "1", "seats_left": 63, "days": "daily" },
+    { "id": "ML-745", "from": "Gyeongju", "to": "Busan", "depart": "11:20", "arrive": "12:18", "duration_min": 58, "fare_krw": 8500, "platform": "3", "seats_left": 8, "days": "daily" },
+    { "id": "ML-771", "from": "Gyeongju", "to": "Busan", "depart": "14:05", "arrive": "15:09", "duration_min": 64, "fare_krw": 9200, "platform": "2", "seats_left": 55, "days": "daily" },
+    { "id": "ML-803", "from": "Gyeongju", "to": "Busan", "depart": "17:30", "arrive": "18:28", "duration_min": 58, "fare_krw": 8500, "platform": "1", "seats_left": 4, "days": "daily" },
+    { "id": "ML-819", "from": "Gyeongju", "to": "Busan", "depart": "19:45", "arrive": "20:49", "duration_min": 64, "fare_krw": 9800, "platform": "3", "seats_left": 31, "days": "daily" },
+    { "id": "ML-835", "from": "Gyeongju", "to": "Busan", "depart": "21:10", "arrive": "22:08", "duration_min": 58, "fare_krw": 8500, "platform": "2", "seats_left": 26, "days": "daily" },
+    { "id": "ML-702", "from": "Busan", "to": "Gyeongju", "depart": "06:40", "arrive": "07:38", "duration_min": 58, "fare_krw": 8500, "platform": "4", "seats_left": 38, "days": "daily" },
+    { "id": "ML-730", "from": "Busan", "to": "Gyeongju", "depart": "09:15", "arrive": "10:19", "duration_min": 64, "fare_krw": 9200, "platform": "5", "seats_left": 47, "days": "daily" },
+    { "id": "ML-772", "from": "Busan", "to": "Gyeongju", "depart": "14:40", "arrive": "15:38", "duration_min": 58, "fare_krw": 8500, "platform": "4", "seats_left": 22, "days": "daily" },
+    { "id": "ML-812", "from": "Busan", "to": "Gyeongju", "depart": "18:55", "arrive": "19:59", "duration_min": 64, "fare_krw": 9800, "platform": "6", "seats_left": 9, "days": "daily" },
+    { "id": "ML-752", "from": "Ulsan", "to": "Busan", "depart": "07:50", "arrive": "08:31", "duration_min": 41, "fare_krw": 6200, "platform": "2", "seats_left": 51, "days": "daily" },
+    { "id": "ML-780", "from": "Ulsan", "to": "Busan", "depart": "12:35", "arrive": "13:16", "duration_min": 41, "fare_krw": 6200, "platform": "1", "seats_left": 29, "days": "daily" },
+    { "id": "ML-830", "from": "Ulsan", "to": "Busan", "depart": "19:05", "arrive": "19:46", "duration_min": 41, "fare_krw": 6200, "platform": "3", "seats_left": 12, "days": "daily" },
+    { "id": "ML-760", "from": "Pohang", "to": "Busan", "depart": "08:30", "arrive": "09:42", "duration_min": 72, "fare_krw": 10400, "platform": "1", "seats_left": 19, "days": "daily" },
+    { "id": "ML-790", "from": "Pohang", "to": "Busan", "depart": "15:10", "arrive": "16:22", "duration_min": 72, "fare_krw": 10400, "platform": "2", "seats_left": 33, "days": "daily" }
+  ]
+}

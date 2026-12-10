@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "networks": {
+    "notary": {
+      "meridian_transit": "https://cdn.jsdelivr.net/gh/sihun012112/notary-agentic-web@main/peer/agents/transit"
+    }
+  },
+  "note": "Publisher-owned default peer bindings for the notary network. A visitor's runtime may override a binding in browser-local storage; this file is never rewritten by a caller."
+}

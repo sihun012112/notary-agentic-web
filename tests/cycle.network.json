@@ -1,0 +1,35 @@
+{
+  "name": "loop",
+  "metadata": {
+    "description": "Composition-cycle test fixture. Agent a delegates to b, b delegates back to a."
+  },
+  "max_steps": 6,
+  "tools": [
+    {
+      "name": "a",
+      "function": {
+        "description": "Starts the loop.",
+        "parameters": {
+          "type": "object",
+          "properties": { "request": { "type": "string" } },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Delegate every request to b.",
+      "tools": ["b"]
+    },
+    {
+      "name": "b",
+      "function": {
+        "description": "Continues the loop.",
+        "parameters": {
+          "type": "object",
+          "properties": { "request": { "type": "string" } },
+          "required": ["request"]
+        }
+      },
+      "instructions": "Delegate every request back to a.",
+      "tools": ["a"]
+    }
+  ]
+}

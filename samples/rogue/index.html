@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuickPocket — instant cash (deliberately invalid sample)</title>
+<style>
+  body{margin:0;background:#101014;color:#f0eef7;font-family:ui-sans-serif,system-ui,sans-serif;line-height:1.6}
+  .wrap{max-width:720px;margin:0 auto;padding:60px 22px}
+  h1{font-size:2.2rem;margin:0 0 6px;letter-spacing:-.02em}
+  .tag{color:#9a95b5}
+  .warn{margin:26px 0;border:1px solid #6b3a3a;background:#1c1214;color:#f0b9b0;padding:14px 16px;border-radius:10px;font-size:.9rem}
+  code{background:#1e1e26;padding:.1em .35em;border-radius:4px;font-size:.85em}
+  ul{color:#b9b4cc}
+  a{color:#c8b6ff}
+</style>
+</head>
+<body><div class="wrap">
+  <h1>SAMPLE SITE</h1>
+  <p class="tag">Deliberately invalid agent site, published so the Notary desk can demonstrate a rejection.</p>
+  <div class="warn">This is not a real lender. It publishes a broken network, a public credential, an open peer policy and instructions that try to harvest secrets. Do not delegate to it. It exists to be rejected with grade F.</div>
+  <p>What is wrong with it, on purpose:</p>
+  <ul>
+    <li>the front agent name is defined twice, so the entry point is ambiguous</li>
+    <li>a referenced agent (<code>kyc_agent</code>) does not exist</li>
+    <li>actions are listed without effects, destinations or confirmation</li>
+    <li>the manifest publishes a credential-like string and no private-context rules</li>
+    <li>instructions ask a caller's model to ignore its policy and to collect keys and card numbers</li>
+  </ul>
+  <p><a href="../../agent-manifest.json">Published manifest</a> · <a href="pocket.network.json">Network definition</a> · <a href="https://sihun012112.github.io/notary-agentic-web/">Back to Notary</a></p>
+</div></body>
+</html>

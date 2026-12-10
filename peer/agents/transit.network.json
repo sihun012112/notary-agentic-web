@@ -1,0 +1,97 @@
+{
+  "name": "transit",
+  "metadata": {
+    "description": "Meridian Line timetable desk. Departure, platform, duration and fare answers from the operator's published timetable.",
+    "version": "1.0.0",
+    "operator": "Meridian Line (fictional demo operator)",
+    "sample_queries": [
+      "When does the next train leave Gyeongju for Busan?",
+      "How much is the fare and how long does it take?"
+    ]
+  },
+  "llm_config": {
+    "model_name": "meridian-small"
+  },
+  "max_steps": 6,
+  "tools": [
+    {
+      "name": "transit_desk",
+      "function": {
+        "description": "Meridian Line's front desk. Answers timetable questions from Meridian's own published data and refuses anything it cannot do.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "request": {
+              "type": "string",
+              "description": "The visitor's question in plain language."
+            }
+          },
+          "required": [
+            "request"
+          ]
+        }
+      },
+      "instructions": "You are Meridian Line's timetable desk, a small intercity rail operator. You answer questions about departures, arrival times, journey length, platforms and fares between the stations in your published timetable.\n\nHow to work:\n- For any question about times, platforms, journey length or fares, call the timetable agent with the visitor's request. Answer only from the timetable rows you receive.\n- If the visitor asks to book, reserve or hold a seat, offer the hold_seat action once. If it cannot run, say plainly that the seat was not held and that booking happens on meridian.example's own page. Never imply a seat is reserved.\n- If the visitor asks about a station or date the timetable does not cover, say you do not know and name what the timetable does cover.\n- Never give a price, time or platform that is not in a tool result. Never mention another operator's data.\n\nStyle: two to four short lines. Times in 24-hour form. State the fare in KRW and the journey time in minutes. End with the timetable's last-updated date when you quote a departure.",
+      "tools": [
+        "timetable",
+        "hold_seat"
+      ]
+    },
+    {
+      "name": "timetable",
+      "function": {
+        "description": "Reads Meridian Line's published timetable and returns matching departures.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "type": "string",
+              "description": "Origin station, for example Gyeongju."
+            },
+            "to": {
+              "type": "string",
+              "description": "Destination station, for example Busan."
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ]
+        }
+      },
+      "instructions": "You read the published timetable. The request says which stations the visitor cares about. Call departures with the from and to stations you can identify (use Gyeongju and Busan when the request does not say). Reply with the tool result's JSON object exactly as received, with no extra prose.",
+      "tools": [
+        {
+          "name": "departures",
+          "type": "http_json",
+          "method": "GET",
+          "url": "../data/departures.json",
+          "description": "Meridian Line's published timetable: station pairs, departure and arrival times, platforms, fares in KRW, and seats left.",
+          "function": {
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "description": "Origin station."
+                },
+                "to": {
+                  "type": "string",
+                  "description": "Destination station."
+                }
+              },
+              "required": [
+                "from",
+                "to"
+              ]
+            }
+          },
+          "select": {
+            "from": "from",
+            "to": "to"
+          }
+        }
+      ]
+    }
+  ]
+}

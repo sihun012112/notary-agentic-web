@@ -1,0 +1,85 @@
+{
+  "wwaw_profile": "0.3",
+  "brand": "Meridian Line",
+  "site_name": "Meridian Line — intercity rail (demo agent site)",
+  "description": "A small intercity rail operator that publishes its timetable as an agent network, so a visitor's own agent can answer departure questions from the operator's public data.",
+  "homepage": "https://sihun012112.github.io/notary-agentic-web/peer/",
+  "networks": [
+    {
+      "name": "transit",
+      "front_man": "transit_desk",
+      "hocon": "./transit.network.json",
+      "description": "Answers departure, duration, platform and fare questions from Meridian Line's published timetable. Booking is not available to remote agents.",
+      "tags": [
+        "transport",
+        "timetable",
+        "demo-peer"
+      ],
+      "sample_queries": [
+        "When does the next train leave Gyeongju for Busan?",
+        "How much is a standard fare from Gyeongju to Busan, and how long does it take?",
+        "Can you hold a seat for me on the 08:12?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "mode": "informational_only",
+    "base_url": "https://inference.meridian.example/v1",
+    "default_model": "meridian-small",
+    "supports_streaming": false,
+    "note": "Informational only. A caller's own router and model always win when this network runs in the caller's browser."
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "consent_required": true,
+    "allow_origins": [],
+    "note": "This network is read-only and calls no other site."
+  },
+  "limits": {
+    "max_depth": 2,
+    "max_agent_calls": 6,
+    "max_remote_calls": 3,
+    "max_seconds": 45,
+    "max_history_messages": 10
+  },
+  "private_context": {
+    "default": "deny",
+    "allow": {},
+    "note": "The timetable needs no personal data. Nothing from a caller's private context is read."
+  },
+  "actions": {
+    "version": 1,
+    "agentTools": [
+      "hold_seat"
+    ],
+    "declarations": [
+      {
+        "name": "hold_seat",
+        "purpose": "Place a 10-minute seat hold for one passenger on a chosen departure.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "departure_id": { "type": "string" },
+            "passengers": { "type": "number" }
+          },
+          "required": ["departure_id"]
+        },
+        "effect": "write",
+        "destination": "same-origin:/peer/api/holds",
+        "confirmation": "required",
+        "note": "Owned by the Meridian origin. Cross-site action transport is outside the MVP profile, so a conforming caller must refuse to run it and must not report a hold as made."
+      }
+    ]
+  },
+  "deployment": {
+    "mode": "static",
+    "https": true,
+    "cors": "public artifacts served by GitHub Pages and the jsDelivr CDN with Access-Control-Allow-Origin: *",
+    "self_contained_runtime": true
+  },
+  "theme": {
+    "primary": "#2f6f7e"
+  },
+  "license": "MIT"
+}
