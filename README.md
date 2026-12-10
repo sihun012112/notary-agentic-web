@@ -9,6 +9,17 @@
 
 Built for the [Cognizant Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). No framework, no build step, no server, no publisher key.
 
+## Deployment
+
+GitHub Pages serves this site from the **`gh-pages`** branch at `/`. `main` is the source of truth and `gh-pages` is kept identical to it on every release:
+
+```shell
+git push origin main
+git push origin main:gh-pages
+```
+
+The site is a plain directory of files, so any static host (or `python3 -m http.server`) serves it unchanged.
+
 ---
 
 ## Why
